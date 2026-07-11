@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SaintAI Studio</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <main class="app-shell">
+      <section class="hero-card">
+        <div class="brand-row">
+          <div class="brand-mark">S</div>
+          <div>
+            <p class="eyebrow">SAINT</p>
+            <h1 class="hero-title">PERSONAL ASSISTANT</h1>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <label class="input-panel" for="ideaInput">
+            <span class="panel-title">How can I help you Sir?</span>
+            <textarea id="ideaInput" placeholder=""></textarea>
+            <div class="actions">
+              <button id="submitBtn" type="button">Let's Begin</button>
+              <p class="hint">
+                Press Enter to send, or Shift+Enter for a new line.
+              </p>
+            </div>
+            <div class="voice-controls">
+              <div class="voice-block">
+                <span class="panel-title">Voice input</span>
+                <div class="voice-actions">
+                  <select
+                    id="languageSelect"
+                    aria-label="Speech recognition language"
+                  ></select>
+                  <button id="sttToggle" type="button">
+                    Start voice input
+                  </button>
+                </div>
+                <p class="status-text" id="recognitionStatus">
+                  Speech recognition is available in supported browsers.
+                </p>
+              </div>
+              <div class="voice-block">
+                <span class="panel-title">Voice output</span>
+                <div class="voice-actions">
+                  <select
+                    id="voiceSelect"
+                    aria-label="Text to speech voice"
+                  ></select>
+                  <button id="ttsToggle" type="button">
+                    Read responses aloud: Off
+                  </button>
+                </div>
+                <p class="status-text" id="ttsStatus">
+                  Select a voice to speak assistant responses.
+                </p>
+              </div>
+            </div>
+          </label>
+
+          <aside class="preview-panel">
+            <div class="preview-header">
+              <span class="status-dot"></span>
+              <span>AI Conversation</span>
+            </div>
+            <h2 id="previewTitle">Your assistant is ready.</h2>
+            <p id="previewText">
+              Ask for calculations, reminders, or simple plans.
+            </p>
+            <div class="chip-row">
+              <span class="chip" id="chipTone">Professional</span>
+              <span class="chip" id="chipFocus">Focus Mode</span>
+            </div>
+            <div id="chatMessages" class="chat-messages"></div>
+            <div class="metric-grid">
+              <div class="metric">
+                <strong id="metricConfidence">92%</strong>
+                <span>Clarity</span>
+              </div>
+              <div class="metric">
+                <strong id="metricSpeed">24/7</strong>
+                <span>Momentum</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="index.js"></script>
+  </body>
+</html>
