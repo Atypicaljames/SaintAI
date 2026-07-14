@@ -81,7 +81,7 @@ function App() {
                 <div className="message-bubble welcome-bubble">
                   <div className="bubble-badge">AI</div>
                   <strong>Assistant</strong>
-                  <p>Ask for calculations, reminders, or tasks and let the interface respond beautifully.</p>
+                  <p>How can I help you today?</p>
                   <span className="message-time">Ready now</span>
                 </div>
               ) : (

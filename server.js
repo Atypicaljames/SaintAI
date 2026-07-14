@@ -5,6 +5,7 @@ const path = require("path");
 const { createServer: createViteServer } = require("vite");
 const OpenAI = require("openai");
 const { OpenRouter } = require("@openrouter/sdk");
+const saintMemory = require("./saint_memory");
 
 const openaiApiKey = process.env.OPENAI_API_KEY?.trim();
 const openrouterApiKey = process.env.OPENROUTER_API_KEY?.trim();
@@ -326,6 +327,86 @@ async function createApp() {
       return res.json(response);
     }
 
+    const lowered = query.toLowerCase();
+
+    if (
+      lowered.includes("remember this") ||
+      lowered.includes("add task") ||
+      lowered.includes("new task") ||
+      lowered.includes("remember") ||
+      lowered.includes("todo")
+    ) {
+      try {
+        const taskText = query.replace(/.*(?:remember this|add task|new task|remember|todo)[:\s-]*/i, "").trim();
+        const added = saintMemory.appendTask(taskText || query);
+        return res.json({
+          answer: `Got it. I added the task: ${added}`,
+          title: "Task saved",
+          tone: "Friendly",
+          focus: "Growth Mode",
+          confidence: "95%",
+          speed: "Live",
+        });
+      } catch (error) {
+        return res.json({
+          answer:
+            "I could not save the task. Please try again with a clear task description.",
+          title: "Task save failed",
+          tone: "Professional",
+          focus: "Focus Mode",
+          confidence: "84%",
+          speed: "Live",
+        });
+      }
+    }
+
+    if (
+      lowered.includes("journal") ||
+      lowered.includes("daily journal") ||
+      lowered.includes("write journal") ||
+      lowered.includes("journal entry")
+    ) {
+      try {
+        const entryText = query.replace(/.*(?:journal|journal entry|write journal|daily journal)[:\s-]*/i, "").trim();
+        const { date, entry } = saintMemory.appendJournalEntry(entryText || query);
+        return res.json({
+          answer: `Journal entry added for ${date}: ${entry}`,
+          title: "Journal saved",
+          tone: "Reflective",
+          focus: "Focus Mode",
+          confidence: "95%",
+          speed: "Live",
+        });
+      } catch (error) {
+        return res.json({
+          answer:
+            "I could not save the journal entry. Please provide a brief note to record.",
+          title: "Journal save failed",
+          tone: "Professional",
+          focus: "Focus Mode",
+          confidence: "84%",
+          speed: "Live",
+        });
+      }
+    }
+
+    if (
+      lowered.includes("what do you remember") ||
+      lowered.includes("what do you know") ||
+      lowered.includes("recall") ||
+      lowered.includes("memory")
+    ) {
+      const memory = saintMemory.getMemorySummary();
+      return res.json({
+        answer: `Here is what I remember:\n\nProfile:\n${memory.profile}\n\nProjects:\n${memory.projects}\n\nTasks:\n${memory.tasks}\n\nJournal:\n${memory.journal}`,
+        title: "Memory summary",
+        tone: "Professional",
+        focus: "Memory Mode",
+        confidence: "95%",
+        speed: "Live",
+      });
+    }
+
     if (query.includes("what can you do") || query.includes("help")) {
       return res.json({
         answer:
@@ -408,22 +489,33 @@ async function createApp() {
 }
 
 createApp().then((app) => {
-  const startServer = (port) => {
+  const defaultPort = Number(process.env.PORT) || 3001;
+  const portsToTry = [defaultPort, 3000, 3002, 3003];
+
+  const startServer = (index = 0) => {
+    const port = portsToTry[index];
     const server = app.listen(port, "0.0.0.0", () => {
       console.log(`SaintAI app running on http://localhost:${port}`);
     });
 
     server.on("error", (error) => {
       if (error.code === "EADDRINUSE") {
-        console.error(
-          `Port ${port} is already in use. SaintAI requires a single fixed port (set PORT env to change). Exiting.`,
+        if (process.env.PORT || index === portsToTry.length - 1) {
+          console.error(
+            `Port ${port} is already in use. Set PORT to an available port and restart the app.`,
+          );
+          process.exit(1);
+        }
+
+        console.warn(
+          `Port ${port} is already in use. Trying next available port...`,
         );
-        process.exit(1);
+        startServer(index + 1);
       } else {
         throw error;
       }
     });
   };
 
-  startServer(process.env.PORT || 3001);
+  startServer();
 });

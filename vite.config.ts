@@ -6,10 +6,17 @@ export default defineConfig({
   plugins: [react()],
   root: path.resolve(__dirname, 'client'),
   server: {
-    hmr: false
+    hmr: false,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
   build: {
     outDir: path.resolve(__dirname, 'dist'),
-    emptyOutDir: true
-  }
+    emptyOutDir: true,
+  },
 });

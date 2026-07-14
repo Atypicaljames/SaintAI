@@ -36,7 +36,7 @@ const providerIcons: Record<string, string> = {
 };
 
 function App() {
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionEvent | null>(null);
   const [input, setInput] = useState('');
   const [provider, setProvider] = useState<ProviderKey>('local');
   const [messages, setMessages] = useState<Message[]>(() => {
@@ -211,7 +211,7 @@ function App() {
       return;
     }
 
-    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognitionCtor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognitionCtor) {
       setVoiceError('Speech recognition is not supported in this browser.');
       return;
@@ -228,13 +228,13 @@ function App() {
       setIsListening(true);
     };
 
-    recognition.onresult = (event) => {
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
       setIsListening(false);
     };
 
-    recognition.onerror = (event) => {
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       setIsListening(false);
       setVoiceError(`Voice input error: ${event.error}`);
     };
